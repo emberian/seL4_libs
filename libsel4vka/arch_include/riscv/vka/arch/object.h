@@ -11,7 +11,12 @@
 
 static inline int vka_alloc_vspace_root(vka_t *vka, vka_object_t *result)
 {
+#ifdef CONFIG_RISCV_HYPERVISOR_SUPPORT
+    /* A thread's VSpace is a G-stage table, whose Sv39x4 root is 16 KiB */
+    return vka_alloc_object(vka, seL4_RISCV_VSpaceObject, seL4_VSpaceBits, result);
+#else
     return vka_alloc_object(vka, kobject_get_type(KOBJECT_PAGE_TABLE, 0), seL4_PageTableBits, result);
+#endif
 }
 
 
@@ -33,6 +38,12 @@ vka_arch_get_object_size(seL4_Word objectType)
 #endif
     case seL4_RISCV_PageTableObject:
         return seL4_PageTableBits;
+#ifdef CONFIG_RISCV_HYPERVISOR_SUPPORT
+    case seL4_RISCV_VSpaceObject:
+        return seL4_VSpaceBits;
+    case seL4_RISCV_VCPUObject:
+        return seL4_VCPUBits;
+#endif
 
     default:
          ZF_LOGE("Unknown object type %ld", (long)objectType);
