@@ -46,6 +46,10 @@ static UNUSED const char *register_names[] = {
     "t6",
 
     "tp",
+
+#ifdef CONFIG_RISCV_HYPERVISOR_SUPPORT
+    "sstatus",
+#endif
 };
 
 /* assert that register_names correspond to seL4_UserContext */
