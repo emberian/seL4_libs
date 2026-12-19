@@ -28,6 +28,10 @@ static UNUSED const char *register_names[] = {
     "s10",
     "s11",
 
+#ifdef CONFIG_RISCV_HYPERVISOR_SUPPORT
+    "sstatus",
+#endif
+
     "a0",
     "a1",
     "a2",
@@ -46,10 +50,6 @@ static UNUSED const char *register_names[] = {
     "t6",
 
     "tp",
-
-#ifdef CONFIG_RISCV_HYPERVISOR_SUPPORT
-    "sstatus",
-#endif
 };
 
 /* assert that register_names correspond to seL4_UserContext */
@@ -73,21 +73,30 @@ compile_time_assert(sp_correct_position, offsetof(seL4_UserContext,  s9) == 13 *
 compile_time_assert(sp_correct_position, offsetof(seL4_UserContext, s10) == 14 *  sizeof(seL4_Word));
 compile_time_assert(sp_correct_position, offsetof(seL4_UserContext, s11) == 15 *  sizeof(seL4_Word));
 
-compile_time_assert(sp_correct_position, offsetof(seL4_UserContext,  a0) == 16 *  sizeof(seL4_Word));
-compile_time_assert(sp_correct_position, offsetof(seL4_UserContext,  a1) == 17 *  sizeof(seL4_Word));
-compile_time_assert(sp_correct_position, offsetof(seL4_UserContext,  a2) == 18 *  sizeof(seL4_Word));
-compile_time_assert(sp_correct_position, offsetof(seL4_UserContext,  a3) == 19 *  sizeof(seL4_Word));
-compile_time_assert(sp_correct_position, offsetof(seL4_UserContext,  a4) == 20 *  sizeof(seL4_Word));
-compile_time_assert(sp_correct_position, offsetof(seL4_UserContext,  a5) == 21 *  sizeof(seL4_Word));
-compile_time_assert(sp_correct_position, offsetof(seL4_UserContext,  a6) == 22 *  sizeof(seL4_Word));
-compile_time_assert(sp_correct_position, offsetof(seL4_UserContext,  a7) == 23 *  sizeof(seL4_Word));
+/* seL4 riscv-hyp: with the hypervisor extension sstatus is the last frame
+ * register, after s11 */
+#ifdef CONFIG_RISCV_HYPERVISOR_SUPPORT
+compile_time_assert(sp_correct_position, offsetof(seL4_UserContext, sstatus) == 16 *  sizeof(seL4_Word));
+#define RISCV_UC_STATUS_WORDS 1
+#else
+#define RISCV_UC_STATUS_WORDS 0
+#endif
 
-compile_time_assert(sp_correct_position, offsetof(seL4_UserContext,  t0) == 24 *  sizeof(seL4_Word));
-compile_time_assert(sp_correct_position, offsetof(seL4_UserContext,  t1) == 25 *  sizeof(seL4_Word));
-compile_time_assert(sp_correct_position, offsetof(seL4_UserContext,  t2) == 26 *  sizeof(seL4_Word));
-compile_time_assert(sp_correct_position, offsetof(seL4_UserContext,  t3) == 27 *  sizeof(seL4_Word));
-compile_time_assert(sp_correct_position, offsetof(seL4_UserContext,  t4) == 28 *  sizeof(seL4_Word));
-compile_time_assert(sp_correct_position, offsetof(seL4_UserContext,  t5) == 29 *  sizeof(seL4_Word));
-compile_time_assert(sp_correct_position, offsetof(seL4_UserContext,  t6) == 30 *  sizeof(seL4_Word));
+compile_time_assert(sp_correct_position, offsetof(seL4_UserContext,  a0) == (16 + RISCV_UC_STATUS_WORDS) *  sizeof(seL4_Word));
+compile_time_assert(sp_correct_position, offsetof(seL4_UserContext,  a1) == (17 + RISCV_UC_STATUS_WORDS) *  sizeof(seL4_Word));
+compile_time_assert(sp_correct_position, offsetof(seL4_UserContext,  a2) == (18 + RISCV_UC_STATUS_WORDS) *  sizeof(seL4_Word));
+compile_time_assert(sp_correct_position, offsetof(seL4_UserContext,  a3) == (19 + RISCV_UC_STATUS_WORDS) *  sizeof(seL4_Word));
+compile_time_assert(sp_correct_position, offsetof(seL4_UserContext,  a4) == (20 + RISCV_UC_STATUS_WORDS) *  sizeof(seL4_Word));
+compile_time_assert(sp_correct_position, offsetof(seL4_UserContext,  a5) == (21 + RISCV_UC_STATUS_WORDS) *  sizeof(seL4_Word));
+compile_time_assert(sp_correct_position, offsetof(seL4_UserContext,  a6) == (22 + RISCV_UC_STATUS_WORDS) *  sizeof(seL4_Word));
+compile_time_assert(sp_correct_position, offsetof(seL4_UserContext,  a7) == (23 + RISCV_UC_STATUS_WORDS) *  sizeof(seL4_Word));
 
-compile_time_assert(sp_correct_position, offsetof(seL4_UserContext,  tp) == 31 *  sizeof(seL4_Word));
+compile_time_assert(sp_correct_position, offsetof(seL4_UserContext,  t0) == (24 + RISCV_UC_STATUS_WORDS) *  sizeof(seL4_Word));
+compile_time_assert(sp_correct_position, offsetof(seL4_UserContext,  t1) == (25 + RISCV_UC_STATUS_WORDS) *  sizeof(seL4_Word));
+compile_time_assert(sp_correct_position, offsetof(seL4_UserContext,  t2) == (26 + RISCV_UC_STATUS_WORDS) *  sizeof(seL4_Word));
+compile_time_assert(sp_correct_position, offsetof(seL4_UserContext,  t3) == (27 + RISCV_UC_STATUS_WORDS) *  sizeof(seL4_Word));
+compile_time_assert(sp_correct_position, offsetof(seL4_UserContext,  t4) == (28 + RISCV_UC_STATUS_WORDS) *  sizeof(seL4_Word));
+compile_time_assert(sp_correct_position, offsetof(seL4_UserContext,  t5) == (29 + RISCV_UC_STATUS_WORDS) *  sizeof(seL4_Word));
+compile_time_assert(sp_correct_position, offsetof(seL4_UserContext,  t6) == (30 + RISCV_UC_STATUS_WORDS) *  sizeof(seL4_Word));
+
+compile_time_assert(sp_correct_position, offsetof(seL4_UserContext,  tp) == (31 + RISCV_UC_STATUS_WORDS) *  sizeof(seL4_Word));

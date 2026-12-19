@@ -9,6 +9,15 @@
 #include <vka/kobject_t.h>
 #include <utils/util.h>
 
+#ifdef CONFIG_RISCV_HYPERVISOR_SUPPORT
+static inline int vka_alloc_vcpu(vka_t *vka, vka_object_t *result)
+{
+    return vka_alloc_object(vka, seL4_RISCV_VCPUObject, seL4_VCPUBits, result);
+}
+
+LEAKY(vcpu)
+#endif
+
 static inline int vka_alloc_vspace_root(vka_t *vka, vka_object_t *result)
 {
 #ifdef CONFIG_RISCV_HYPERVISOR_SUPPORT
